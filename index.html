@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Thủ Công" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Tính Tiền Sản Phẩm Thủ Công</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 16px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    }
+
+    .header { text-align: center; margin-bottom: 28px; }
+    .header .icon { font-size: 40px; margin-bottom: 10px; }
+    .header h1 { color: #fff; font-size: 24px; font-weight: 700; }
+    .header p { color: rgba(255,255,255,0.4); font-size: 15px; margin-top: 6px; }
+
+    .bang-gia { display: flex; gap: 10px; margin-bottom: 24px; }
+    .gia-item { flex: 1; background: rgba(255,255,255,0.07); border-radius: 12px; padding: 12px; text-align: center; }
+    .gia-item .emoji { font-size: 24px; }
+    .gia-item .ten { color: #fff; font-weight: 700; font-size: 17px; margin-top: 4px; }
+    .gia-item .gia { color: #e0a800; font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+    .nhom { margin-bottom: 20px; }
+    label { color: rgba(255,255,255,0.8); font-size: 16px; font-weight: 700; display: block; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+
+    input[type=number] {
+      width: 100%; padding: 16px 18px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 20px; font-weight: 600; outline: none;
+    }
+    input[type=number]::placeholder { color: rgba(255,255,255,0.25); font-weight: 400; }
+
+    .ket-qua-don {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,0.05); border-radius: 10px;
+      padding: 10px 14px; margin-top: 8px; min-height: 42px;
+    }
+    .ket-qua-don .cong-thuc { color: rgba(255,255,255,0.5); font-size: 14px; }
+    .ket-qua-don .tien { color: #4ade80; font-size: 20px; font-weight: 800; }
+
+    .tong-hop {
+      background: rgba(255,255,255,0.07); border-radius: 16px;
+      padding: 22px; text-align: center; margin-bottom: 20px; transition: all 0.3s;
+    }
+    .tong-hop.co-tien { background: linear-gradient(135deg, #e0a800, #f59e0b); }
+    .tong-hop .nhan { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; color: rgba(255,255,255,0.3); }
+    .tong-hop.co-tien .nhan { color: rgba(0,0,0,0.6); }
+    .tong-hop .so-tien { font-size: 36px; font-weight: 900; color: rgba(255,255,255,0.15); }
+    .tong-hop.co-tien .so-tien { color: #1a1a2e; }
+    .tong-hop .mo-ta { font-size: 14px; color: rgba(0,0,0,0.5); margin-top: 6px; display: none; }
+    .tong-hop.co-tien .mo-ta { display: block; }
+
+    .btn-reset {
+      width: 100%; padding: 16px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.07);
+      color: rgba(255,255,255,0.7); font-size: 17px; font-weight: 700; cursor: pointer;
+    }
+    .btn-reset:active { background: rgba(255,255,255,0.15); }
+
+    .install-bar {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: #e0a800; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 999;
+    }
+    .install-bar span { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+    .install-bar button {
+      background: #1a1a2e; color: #e0a800; border: none;
+      padding: 8px 18px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="icon">🧮</div>
+      <h1>Tính Tiền Sản Phẩm Thủ Công</h1>
+      <p>Nhập số lượng để tính tiền</p>
+    </div>
+
+    <div class="bang-gia">
+      <div class="gia-item"><div class="emoji">🥫</div><div class="ten">Lon</div><div class="gia">15.000đ/cái</div></div>
+      <div class="gia-item"><div class="emoji">⚙️</div><div class="ten">Đáy</div><div class="gia">9.445đ/cái</div></div>
+    </div>
+
+    <div class="nhom">
+      <label>🥫 Lon (cái)</label>
+      <input type="number" min="0" placeholder="0" id="soLon" oninput="tinhToan()" />
+      <div class="ket-qua-don">
+        <span class="cong-thuc" id="ctLon">Nhập số lượng...</span>
+        <span class="tien" id="tienLon">—</span>
+      </div>
+    </div>
+
+    <div class="nhom" style="margin-bottom:28px">
+      <label>⚙️ Đáy (cái)</label>
+      <input type="number" min="0" placeholder="0" id="soDay" oninput="tinhToan()" />
+      <div class="ket-qua-don">
+        <span class="cong-thuc" id="ctDay">Nhập số lượng...</span>
+        <span class="tien" id="tienDay">—</span>
+      </div>
+    </div>
+
+    <div class="tong-hop" id="tongHop">
+      <div class="nhan">Tổng cộng</div>
+      <div class="so-tien" id="tongTien">0đ</div>
+      <div class="mo-ta" id="moTa"></div>
+    </div>
+
+    <button class="btn-reset" onclick="reset()">🔄 Xóa / Nhập lại</button>
+  </div>
+
+  <!-- Thanh cài app -->
+  <div class="install-bar" id="installBar" style="display:none">
+    <span>📲 Cài app về điện thoại</span>
+    <button onclick="caiApp()">Cài ngay</button>
+  </div>
+
+  <script>
+    const GIA_LON = 15000;
+    const GIA_DAY = 9445;
+
+    function formatVND(n) { return n.toLocaleString('vi-VN') + 'đ'; }
+
+    function tinhToan() {
+      const soLon = parseInt(document.getElementById('soLon').value) || 0;
+      const soDay = parseInt(document.getElementById('soDay').value) || 0;
+      const tienLon = soLon * GIA_LON;
+      const tienDay = soDay * GIA_DAY;
+      const tong = tienLon + tienDay;
+
+      if (soLon > 0) {
+        document.getElementById('ctLon').textContent = soLon + ' × 15.000đ';
+        document.getElementById('tienLon').textContent = formatVND(tienLon);
+      } else {
+        document.getElementById('ctLon').textContent = 'Nhập số lượng...';
+        document.getElementById('tienLon').textContent = '—';
+      }
+
+      if (soDay > 0) {
+        document.getElementById('ctDay').textContent = soDay + ' × 9.445đ';
+        document.getElementById('tienDay').textContent = formatVND(tienDay);
+      } else {
+        document.getElementById('ctDay').textContent = 'Nhập số lượng...';
+        document.getElementById('tienDay').textContent = '—';
+      }
+
+      document.getElementById('tongTien').textContent = formatVND(tong);
+      const hop = document.getElementById('tongHop');
+      if (tong > 0) {
+        hop.classList.add('co-tien');
+        let mota = '';
+        if (soLon > 0 && soDay > 0) mota = soLon + ' lon + ' + soDay + ' đáy';
+        else if (soLon > 0) mota = soLon + ' cái lon';
+        else mota = soDay + ' cái đáy';
+        document.getElementById('moTa').textContent = mota;
+      } else {
+        hop.classList.remove('co-tien');
+      }
+    }
+
+    function reset() {
+      document.getElementById('soLon').value = '';
+      document.getElementById('soDay').value = '';
+      document.getElementById('ctLon').textContent = 'Nhập số lượng...';
+      document.getElementById('tienLon').textContent = '—';
+      document.getElementById('ctDay').textContent = 'Nhập số lượng...';
+      document.getElementById('tienDay').textContent = '—';
+      document.getElementById('tongTien').textContent = '0đ';
+      document.getElementById('tongHop').classList.remove('co-tien');
+      document.getElementById('moTa').textContent = '';
+    }
+
+    // PWA Install
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBar').style.display = 'flex';
+    });
+
+    function caiApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          document.getElementById('installBar').style.display = 'none';
+        });
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
